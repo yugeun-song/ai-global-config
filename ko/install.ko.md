@@ -116,6 +116,19 @@ sandbox나 권한 설정이 어떤 단계를 막으면, 어느 설정이 어느 
 | Hermes Agent | C, `~/.hermes/SOUL.md` 안 | 그 파일 안 |
 | Cursor | 사용자가 설정 화면의 User Rules에 글을 붙여 넣음 | 없음 |
 
+## 기본 승인 검토
+
+모델과 기존 보안 설정은 그대로 두고 해당 도구의 승인 옵션만 설정합니다.
+
+- Codex CLI는 `~/.codex/config.toml`에 `approvals_reviewer = "auto_review"`를 설정합니다.
+  `approval_policy = "on-request"`를 쓰거나 기존의 대화형 세부 승인 정책을 유지합니다.
+- Claude Code는 현재 모델에서 지원할 때 `~/.claude/settings.json`의
+  `permissions.defaultMode`를 `"auto"`로 설정합니다.
+- Antigravity CLI는 `~/.gemini/antigravity-cli/settings.json`의 `agentMode`를
+  `"auto"`로 설정합니다.
+- OpenCode는 기존 권한 규칙을 그대로 둡니다. `autoaccept`는 검토 없이 모든 승인 요청을
+  수락합니다.
+
 ## 강제 장치 설치(선택)
 
 규칙은 글입니다. 강제 장치는 credential을 지목하는 도구 호출과, 홈 디렉터리 전체를 검색하거나

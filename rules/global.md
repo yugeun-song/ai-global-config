@@ -391,6 +391,9 @@ rule, not the example.
 - **Rule WORK-9.** NEVER restore something that disappeared unless your own
   earlier step removed it: the user may have removed it on purpose. Report
   the loss instead, and ask only when your task cannot continue without it.
+- **Rule WORK-10.** Use automatic approval review by default when the tool
+  supports it. Keep the model selection, sandbox, deny rules and hooks.
+  Follow every rule that requires explicit user approval.
 
 ### CONTAINER: containers
 

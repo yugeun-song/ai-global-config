@@ -140,6 +140,21 @@ first.
 | Hermes Agent | C, in `~/.hermes/SOUL.md` | inside that file |
 | Cursor | the user pastes the text into User Rules in the settings screen | none |
 
+## Default approval review
+
+Keep the model and existing security settings. Set only the applicable
+approval option:
+
+- Codex CLI: set `approvals_reviewer = "auto_review"` in
+  `~/.codex/config.toml`. Use `approval_policy = "on-request"` or keep
+  an existing interactive granular policy.
+- Claude Code: set `permissions.defaultMode` to `"auto"` in
+  `~/.claude/settings.json` when the current model supports it.
+- Antigravity CLI: set `agentMode` to `"auto"` in
+  `~/.gemini/antigravity-cli/settings.json`.
+- OpenCode: keep the existing permission rules. Its `autoaccept` mode
+  accepts every prompt without review.
+
 ## Install the guard (optional)
 
 The rules are text. The guard makes a tool refuse a tool call that names a
