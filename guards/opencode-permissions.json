@@ -86,9 +86,7 @@
     { "action": "read", "resource": "*.env.example", "effect": "allow" },
     { "action": "read", "resource": "*.env.sample", "effect": "allow" },
     { "action": "read", "resource": "*.env.template", "effect": "allow" },
-    { "action": "read", "resource": "*.env.dist", "effect": "allow" },
-    { "action": "edit", "resource": "*opencode.json*", "effect": "ask" },
-    { "action": "edit", "resource": "*.opencode/*", "effect": "ask" }
+    { "action": "read", "resource": "*.env.dist", "effect": "allow" }
   ],
   "policies": [
     { "action": "tool.use", "resource": "*.ssh*", "effect": "deny" },

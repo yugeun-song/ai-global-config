@@ -38,7 +38,7 @@ keep working after the clone is deleted.
 | `docs/agent-rules.md` | general agent rules for this repository |
 | `scripts/agent-artifacts.gitignore` | ignore patterns for AI tool files |
 | `scripts/check-agent-files.py` | checks the agent instruction files of this repository |
-| `guards/` | the optional guard: one Python 3 script and a configuration fragment per tool, plus helper scripts for OpenCode system policy and agy permissions |
+| `guards/` | the optional guard: one Python 3 script and a configuration fragment per tool, plus helper scripts for all-tool setup, OpenCode system policy and agy permissions |
 | `tests/` | test cases and their runner |
 | `ko/` | Korean translations with the same content, for Korean readers |
 
@@ -82,6 +82,8 @@ also go into the managed settings of Claude Code, and
 `guards/opencode-system-policy.sh` copies the OpenCode policies into the
 system configuration. `guards/agy-permissions.sh` turns off the approval
 prompts of Antigravity CLI and leaves the checks to the guard.
+`guards/setup-guards.sh` automates guard updates and default approval
+settings across all detected tools.
 
 ## Repository instructions
 

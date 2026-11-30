@@ -36,7 +36,7 @@
 | `docs/agent-rules.md` | 이 저장소의 일반 에이전트 규칙 |
 | `scripts/agent-artifacts.gitignore` | AI 도구 파일의 Git 무시 패턴 |
 | `scripts/check-agent-files.py` | 이 저장소의 에이전트 지침 파일을 검사하는 스크립트 |
-| `guards/` | 선택 사항인 강제 장치: Python 3 스크립트 하나와 도구별 설정 조각, 그리고 OpenCode 시스템 정책·agy 권한 보조 스크립트 |
+| `guards/` | 선택 사항인 강제 장치: Python 3 스크립트 하나와 도구별 설정 조각, 그리고 전체 도구 자동 설정·OpenCode 시스템 정책·agy 권한 보조 스크립트 |
 | `tests/` | 테스트 사례와 실행기 |
 | `ko/` | 한국어 화자를 위한, 내용이 같은 한국어 번역 |
 
@@ -74,7 +74,8 @@ Python 3.6 이상이 필요합니다. 설치 방법은 `INSTALL.md`에 있고, `
 확인합니다. 어떤 설정은 사용자만 터미널에서 적용할 수 있습니다. 관리자나 root 권한이 있으면 강제
 장치를 Claude Code의 managed settings에도 넣을 수 있고, `guards/opencode-system-policy.sh`로
 OpenCode 정책을 시스템 설정에 복사할 수 있습니다. `guards/agy-permissions.sh`는 Antigravity CLI의
-승인 확인 창을 끄고 검사를 강제 장치에 맡깁니다.
+승인 확인 창을 끄고 검사를 강제 장치에 맡깁니다. `guards/setup-guards.sh`는 감지된 모든
+도구의 강제 장치 갱신과 기본 승인 설정을 한 번에 적용합니다.
 
 ## 저장소 지침
 

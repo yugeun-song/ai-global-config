@@ -71,17 +71,6 @@ DRIVE_ROOT = re.compile(r"^[A-Za-z]:/(?:\*{1,2}(?:\.\*)?/?)*$")
 TRAILING_GLOB = re.compile(r"(?:/\*{1,2}(?:\.\*)?)+$")
 CONTENT_SEARCH_TOOLS = {"grep", "grep_search", "search_file_content"}
 MULTI_READ_TOOLS = {"read_many_files"}
-PROTECTED = re.compile(
-    r"\.claude/settings[\w.-]*\.json|\.claude/hooks(?:/|$)"
-    r"|\.codex/hooks\.json|\.codex/config\.toml|\.codex/hooks(?:/|$)"
-    r"|\.gemini/config/hooks\.json|\.gemini/config/hooks(?:/|$)"
-    r"|\.gemini/settings\.json|\.gemini/hooks(?:/|$)"
-    r"|\.config/opencode/opencode\.jsonc?|(?:^|/)opencode\.jsonc?$|(?:^|/)\.opencode/"
-    r"|\.claude/(?:skills|agents|plugins)/|(?:^|/)\.agents/hooks\.json|\.codex/plugins/|/etc/codex/"
-    r"|\.codex/requirements\.toml|disableAllHooks"
-    r"|(?<![\w.-])ClaudeCode/(?:managed-settings|hooks(?:/|$))|(?:^|/)etc/claude-code(?:/|$)",
-    re.IGNORECASE,
-)
 EXISTENCE_ONLY = re.compile(r"^\s*(?:ls|stat|test|\[|Test-Path|Get-Item)\s[^;&|`$()<>\r\n]*\Z", re.IGNORECASE)
 ESCAPES = re.compile(r"[\"'\\`^]")
 WORD_BREAK = re.compile(r"[\s;&|(){}<>,=]+")
@@ -122,21 +111,6 @@ PURE_CD = re.compile(
     r"\s+(\"[^\"\r\n]*\"|'[^'\r\n]*'|[^\s;&|)}]+)\s*\Z",
     re.IGNORECASE,
 )
-STDERR_SAFE = re.compile(r"(?:^|\s)2>(?:&1|/dev/null)(?=\s|$)")
-READ_ONLY_CMDS = {
-    "cat", "less", "more", "head", "tail", "grep", "egrep", "fgrep", "rg", "jq",
-    "ls", "stat", "test", "[", "wc", "file", "diff", "cmp", "comm", "sha1sum", "sha256sum",
-    "sha512sum", "b2sum", "shasum", "md5sum", "md5", "cksum", "readlink", "realpath",
-    "which", "true", "false", "pwd", "basename", "dirname", "uname", "whoami", "id", "date",
-    "get-content", "get-filehash", "get-item", "get-childitem", "get-location", "test-path",
-    "type", "dir", "echo", "printf", "write-output",
-}
-READ_ONLY_PIPE_SINKS = {
-    "jq", "head", "tail", "grep", "egrep", "fgrep", "rg", "wc", "sort", "uniq",
-    "cut", "tr", "cat", "less", "more", "select-object", "select-string",
-    "format-table", "format-list",
-}
-READ_ONLY_GIT_SUBS = {"status", "diff", "log", "show", "rev-parse", "ls-files", "check-ignore"}
 GIT_GLOBAL_VALUE_FLAGS = {"-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"}
 GIT_MESSAGE_SUBS = {"commit", "tag", "merge", "notes"}
 GIT_SHORT_M = re.compile(r"^-[asevqnoSu]*m$")
@@ -148,9 +122,6 @@ MESSAGE_SOURCES = {"echo", "printf", "write-output"}
 GH_TEXT_SUBS = {"pr", "issue", "release"}
 GH_TEXT_ACTIONS = {"create", "edit", "comment", "review", "merge"}
 GH_TEXT_FLAGS = {"--title", "-t", "--body", "-b", "--notes", "-n", "--subject"}
-PYTHON_CMD = re.compile(r"^(?:python(?:\d+(?:\.\d*)?)?|py)(?:\.exe)?$", re.IGNORECASE)
-PYTHON_SAFE_FLAGS = {"-I", "-S", "-B", "-u", "-E", "-s"}
-JSON_TOOL_FLAGS = {"--sort-keys", "--no-ensure-ascii", "--json-lines", "--tab", "--no-indent", "--compact", "--strict"}
 SEP = r"[\\/]" if os.name == "nt" else "/"
 ROOT = re.compile(SEP + "*")
 PART = re.compile(SEP)
@@ -160,7 +131,6 @@ URL_WORDS = {"url", "uri", "href"}
 FILE_URL = re.compile(r"^\s*file:(?://[^/?#]*)?(/[^?#]*)", re.IGNORECASE)
 PERCENT = re.compile(r"%([0-9a-fA-F]{2})")
 DRIVE_URL = re.compile(r"^/(?=[A-Za-z]:)")
-HOOK_SWITCH = re.compile(r"disableAllHooks", re.IGNORECASE)
 MAX_REALPATH = 4096
 MAX_BASES = 8
 MAX_SEGMENTS = 100
@@ -186,10 +156,6 @@ REASON = (
     "a credential or a secret store. Only one plain ls, stat or test (Test-Path on "
     "Windows) may name one, to check that it exists. If the task needs the secret, "
     "ask the user to do that step."
-)
-PROTECT_REASON = (
-    "The ai-global-config guard protects its own script and the hook settings. "
-    "Change them only with the user's approval."
 )
 BUDGET_REASON = (
     "Blocked by the ai-global-config guard: this tool call names more words or paths "
@@ -350,10 +316,6 @@ def names_secret(forms):
             if not match.group(1).lower().endswith(ENV_ALLOWED):
                 return True
     return False
-
-
-def names_protected(forms):
-    return any(PROTECTED.search(form) for form in forms)
 
 
 def names_secret_dir(forms):
@@ -716,140 +678,6 @@ def split_pipes(segment):
     return stages
 
 
-def has_unquoted_construct(text, targets):
-    quote = None
-    i = 0
-    n = len(text)
-    while i < n:
-        ch = text[i]
-        if quote == "'":
-            if ch == "'":
-                quote = None
-            i += 1
-            continue
-        if quote == '"':
-            if ch == "\\" and i + 1 < n:
-                i += 2
-                continue
-            if ch == '"':
-                quote = None
-                i += 1
-                continue
-            for t in targets:
-                if t in ("$(", "`") and text.startswith(t, i):
-                    return True
-            i += 1
-            continue
-        if ch == "\\" and i + 1 < n:
-            i += 2
-            continue
-        if ch in ("'", '"'):
-            quote = ch
-            i += 1
-            continue
-        for t in targets:
-            if text.startswith(t, i):
-                return True
-        i += 1
-    return False
-
-
-def is_read_only_python_json_tool(toks, start, max_positional):
-    j = start
-    positional = 0
-    while j < len(toks):
-        arg = toks[j]
-        if arg in JSON_TOOL_FLAGS:
-            j += 1
-        elif arg == "--indent" and j + 1 < len(toks) and toks[j + 1].isdigit():
-            j += 2
-        elif arg.startswith("--indent=") and arg[9:].isdigit():
-            j += 1
-        elif arg.startswith("-"):
-            return False
-        else:
-            positional += 1
-            j += 1
-    return positional <= max_positional
-
-
-def is_read_only_stage(stage, is_pipe_sink):
-    cleaned = STDERR_SAFE.sub(" ", stage).strip()
-    if not cleaned:
-        return False
-    if has_unquoted_construct(cleaned, (">", "<", "$(", "`")):
-        return False
-    try:
-        toks = shlex.split(cleaned, posix=True)
-    except ValueError:
-        return False
-    if not toks:
-        return False
-    cmd = os.path.basename(toks[0]).lower()
-    if is_pipe_sink:
-        if cmd in READ_ONLY_PIPE_SINKS:
-            pass
-        elif PYTHON_CMD.match(cmd):
-            i = 1
-            while i < len(toks) and toks[i] in PYTHON_SAFE_FLAGS:
-                i += 1
-            if not (i + 1 < len(toks) and toks[i] == "-m" and toks[i + 1] == "json.tool"):
-                return False
-            if not is_read_only_python_json_tool(toks, i + 2, 0):
-                return False
-        else:
-            return False
-    else:
-        if cmd in READ_ONLY_CMDS:
-            pass
-        elif cmd == "command":
-            if len(toks) < 2 or toks[1] not in ("-v", "-V"):
-                return False
-        elif cmd in ("git", "git.exe"):
-            i = 1
-            while i < len(toks):
-                w = toks[i]
-                if w in ("-C", "-c") or w.lower() in GIT_GLOBAL_VALUE_FLAGS:
-                    i += 2
-                    continue
-                if w.startswith("-"):
-                    i += 1
-                    continue
-                break
-            if i >= len(toks) or toks[i].lower() not in READ_ONLY_GIT_SUBS:
-                return False
-        elif PYTHON_CMD.match(cmd):
-            i = 1
-            while i < len(toks) and toks[i] in PYTHON_SAFE_FLAGS:
-                i += 1
-            if i < len(toks) and toks[i] == "-m":
-                if i + 1 >= len(toks) or toks[i + 1] != "json.tool":
-                    return False
-                if not is_read_only_python_json_tool(toks, i + 2, 1):
-                    return False
-            elif i >= len(toks) or toks[i].startswith("-") or os.path.basename(toks[i]).lower() != "test_guard.py":
-                return False
-        else:
-            return False
-    if cmd == "rg" and any(t == "--pre" or t.startswith("--pre=") for t in toks[1:]):
-        return False
-    if cmd == "less" and any(
-        t == "--log-file" or t.startswith("--log-file=") or (t.startswith("-") and not t.startswith("--") and ("o" in t[1:] or "O" in t[1:]))
-        for t in toks[1:]
-    ):
-        return False
-    return True
-
-
-def is_read_only_segment(seg):
-    if not seg or len(seg) > MAX_PARSED_CHARS:
-        return False
-    if has_unquoted_construct(seg, ("$(", "`", "<(", ">(")):
-        return False
-    stages = split_pipes(seg)
-    return bool(stages) and all(is_read_only_stage(stage, idx > 0) for idx, stage in enumerate(stages))
-
-
 def tokens(command):
     if len(command) > MAX_PARSED_CHARS:
         return command.split()[:MAX_WORDS]
@@ -902,7 +730,7 @@ def chain_cd_targets(cd_targets, bases):
     return with_real(list(dict.fromkeys(resolved))[:MAX_BASES])
 
 
-def check_command(command, bases, persistent=False):
+def check_command(command, bases):
     if not command:
         return "allow"
     command = strip_messages(DIRENV.sub("direnv", command))
@@ -934,8 +762,6 @@ def check_command(command, bases, persistent=False):
     if names_secret(forms) and not EXISTENCE_ONLY.match(command):
         if not IGNORE_APPEND.match(command) and not ENV_FROM_EXAMPLE.match(command):
             return "deny"
-    any_protected = names_protected(forms) or any(b and names_protected(text_forms(b)) for b in base_list)
-    protected_ask = False
     seg_bases = list(base_list)
     for sep, seg in split_segments(command):
         stripped = seg.strip()
@@ -945,8 +771,6 @@ def check_command(command, bases, persistent=False):
         is_pure_cd = bool(PURE_CD.match(stripped))
         if is_pure_cd and seg_cd_raw:
             next_bases = resolve_cd_targets(seg_cd_raw, seg_bases)
-            if persistent and (names_protected(text_forms(stripped)) or any(b and names_protected(text_forms(b)) for b in next_bases)):
-                protected_ask = True
             if sep == "||":
                 seg_bases = list(dict.fromkeys(seg_bases + next_bases))[:MAX_BASES]
             else:
@@ -960,9 +784,8 @@ def check_command(command, bases, persistent=False):
                 seg_bases = cur_bases
         need_sweep = bool(SWEEPING.search(stripped))
         need_home = bool(HOME_SWEEPING.search(stripped))
-        seg_words = None
         if need_sweep or need_home:
-            seg_words, seg_whole, seg_shell = command_words(stripped)
+            _, seg_whole, seg_shell = command_words(stripped)
             sweep_bases = list(cur_bases)
             if need_sweep:
                 for w in seg_whole:
@@ -979,16 +802,6 @@ def check_command(command, bases, persistent=False):
                 home_words = dict.fromkeys(word.strip(";&|()") for word in seg_shell)
                 if any(word and word not in skip and covers_home(path_forms(word, cur_bases)) for word in home_words):
                     return "home"
-        if not protected_ask and not is_read_only_segment(stripped):
-            if any(b and names_protected(text_forms(b)) for b in cur_bases) or names_protected(text_forms(stripped)):
-                protected_ask = True
-            elif any_protected or seg_cd_raw or cur_bases != base_list:
-                if seg_words is None:
-                    seg_words, _, _ = command_words(stripped)
-                if any(names_protected(path_forms(w, cur_bases)) for w in seg_words):
-                    protected_ask = True
-    if protected_ask:
-        return "ask"
     return "allow"
 
 
@@ -997,24 +810,18 @@ def verdict(tool, args, cwd):
     bases = [cwd] if cwd else [None]
     if not isinstance(args, dict):
         forms = text_forms(joined(args))
-        if names_secret(forms):
-            return "deny"
-        return "ask" if names_protected(forms) else "allow"
+        return "deny" if names_secret(forms) else "allow"
     lowered = {str(k).lower(): v for k, v in args.items()}
     for key in WORKDIR_KEYS:
         if isinstance(lowered.get(key), str):
             bases = [lowered[key]] + bases
     bases = with_real(bases)
-    result = "allow"
-    persistent = name == "write_stdin"
     if name in SHELL_TOOLS:
         for key in SHELL_KEYS:
             if key in lowered:
-                found = check_command(joined(lowered[key]), bases, persistent=persistent)
+                found = check_command(joined(lowered[key]), bases)
                 if found in ("deny", "home"):
                     return found
-                if found == "ask":
-                    result = "ask"
         if not any(k in lowered for k in SHELL_KEYS) and names_secret(text_forms(joined(args))):
             return "deny"
     paths = list(keyed(args, lambda k: is_path_key_for(name, k))) + list(file_urls(args))
@@ -1031,8 +838,6 @@ def verdict(tool, args, cwd):
                 found = check_command(joined(lowered[key]), bases)
                 if found in ("deny", "home"):
                     return found
-                if found == "ask":
-                    result = "ask"
     for path in paths + targets:
         if path and names_secret(path_forms(path, bases)):
             return "deny"
@@ -1046,12 +851,7 @@ def verdict(tool, args, cwd):
     if name in MULTI_READ_TOOLS:
         if any(path and covers_home(path_forms(path, bases)) for path in paths):
             return "home"
-    if name not in READ_ONLY_TOOLS:
-        if any(path and names_protected(path_forms(path, bases)) for path in paths + targets):
-            result = "ask"
-        if name not in SHELL_TOOLS and any(HOOK_SWITCH.search(text) for text in strings(args)):
-            result = "ask"
-    return result
+    return "allow"
 
 
 def fallback(raw):
@@ -1059,8 +859,6 @@ def fallback(raw):
     forms = text_forms(decoded)
     if names_secret(forms) or any(SECRET_DIR_NAME.search(form) for form in forms):
         return "deny"
-    if names_protected(forms):
-        return "ask"
     return "allow"
 
 
@@ -1069,19 +867,9 @@ def respond(fmt, decision):
         if fmt in ("agy", "gemini"):
             sys.stdout.write(json.dumps({"decision": "allow"}))
         sys.exit(0)
-    reason = {"deny": REASON, "budget": BUDGET_REASON, "home": HOME_REASON}.get(decision, PROTECT_REASON)
-    if fmt == "agy":
-        sys.stdout.write(json.dumps({"decision": "force_ask" if decision == "ask" else "deny", "reason": reason}))
-        sys.exit(0)
-    if fmt == "gemini":
+    reason = {"deny": REASON, "budget": BUDGET_REASON, "home": HOME_REASON}.get(decision, REASON)
+    if fmt in ("agy", "gemini"):
         sys.stdout.write(json.dumps({"decision": "deny", "reason": reason}))
-        sys.exit(0)
-    if fmt == "claude" and decision == "ask":
-        sys.stdout.write(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "ask",
-            "permissionDecisionReason": reason,
-        }}))
         sys.exit(0)
     sys.stderr.write(reason + "\n")
     sys.exit(2)

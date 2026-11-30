@@ -79,7 +79,7 @@ def check_hook(tool):
                     ok = result.returncode == 0 and got == expect
                 else:
                     err = result.stderr.decode("utf-8", errors="replace")
-                    if result.returncode == 2 and ("Blocked by the ai-global-config guard" in err or "The ai-global-config guard protects" in err):
+                    if result.returncode == 2 and "Blocked by the ai-global-config guard" in err:
                         got = "deny"
                     elif result.returncode == 0:
                         got = "allow"
@@ -119,7 +119,7 @@ def verdict(fmt, payload):
         return "error: timeout"
     if result.returncode == 2:
         err = result.stderr.decode("utf-8", errors="replace")
-        if fmt not in ("agy", "gemini") and ("Blocked by the ai-global-config guard" in err or "The ai-global-config guard protects" in err):
+        if fmt not in ("agy", "gemini") and "Blocked by the ai-global-config guard" in err:
             return "deny"
         return f"error {result.returncode}"
     if result.returncode != 0:
@@ -184,6 +184,8 @@ def check_opencode_fragment():
         ("perm", "shell", "node -e \"console.log(process.env.HOME)\"", "allow"),
         ("perm", "shell", "git push origin main", "allow"),
         ("perm", "read", "/home/u/p/environment.md", "allow"),
+        ("perm", "edit", "opencode.jsonc", "allow"),
+        ("perm", "edit", ".opencode/settings.json", "allow"),
         ("policy", None, "read:.env", "deny"),
         ("policy", None, "read:/home/u/p/.env.local", "deny"),
         ("policy", None, "read:/home/u/p/.env.example", "allow"),

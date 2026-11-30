@@ -123,7 +123,9 @@ first.
   4, 6 and 7 of the guard install: replace the guard copy, bring the
   guard's own hook entry to the current fragment, and test it. For
   OpenCode, add the rules and policies of the fragment that the
-  configuration file lacks, in the order of the fragment.
+  configuration file lacks, in the order of the fragment. Remove the two
+  old `edit` rules with effect `ask` for `*opencode.json*` and `*.opencode/*`
+  if they came from this repository's fragment. Keep user-defined rules.
 - Compare each setting that only the user can apply (step 5 of the guard
   install) with the repository. Give the user the command for each one
   that differs, and check it after the user has run it.
@@ -155,12 +157,18 @@ approval option:
 - OpenCode: keep the existing permission rules. Its `autoaccept` mode
   accepts every prompt without review.
 
+`bash guards/setup-guards.sh` automates both guard installation/update and
+these default approval settings across all detected tools (or specific tools
+with `--tool codex|claude|agy|gemini|opencode` or `--all`). Pass
+`--approval-only` or `--guard-only` to run one half, and `--dry-run` to
+preview changes. Run it in your own terminal so tools that block agent edits
+to their own settings (such as Antigravity CLI) can be updated too.
+
 ## Install the guard (optional)
 
 The rules are text. The guard makes a tool refuse a tool call that names a
 credential or that searches, copies or archives the whole home directory
-(Rule SECRET-1). It also makes the tool ask the user before a call changes
-the guard or the hook settings, or turns hooks off. It works only through
+(Rule SECRET-1). It works only through
 the pre-tool hook, or for OpenCode through its permission rules and
 policies, as the tool's official documentation describes. Start only when
 the user asks for the guard, or when an update finds an installed guard.
@@ -343,8 +351,6 @@ security boundary:
 - The existence check trusts that `ls`, `stat` and `test` are the real
   commands. A shell function or an earlier file on `PATH` with the same
   name can turn that check into a read.
-- Its protection of its own files and of the hook settings is also based
-  on names, so a command that reaches them indirectly gets past it.
 - It can block a harmless command that names such a file, for example
   `docker compose --env-file .env`. It skips message text that the shell
   passes on unchanged: a quoted string or a single-quoted PowerShell
@@ -367,10 +373,10 @@ security boundary:
   doubt.
 - Claude Code: `disableAllHooks` in any settings file other than managed
   settings, including a file passed with `--settings`, turns off a guard
-  in the user's settings. The guard asks before a tool call that names
-  `disableAllHooks`, but a cloned repository can already hold it in its
-  `.claude/settings.json`, which overrides the user's settings in that
-  project. A guard in managed settings stays on in both cases (step 5).
+  in the user's settings. The guard does not block changes to settings
+  files or `disableAllHooks`, and a cloned repository can already hold it
+  in its `.claude/settings.json`, which overrides the user's settings in
+  that project. A guard in managed settings stays on in both cases (step 5).
   With `onFailure: "block"`, a deleted or broken guard script or a removed
   interpreter blocks every tool call until the user fixes or removes the
   hook entry by hand; a managed entry needs administrator or root rights
@@ -383,8 +389,7 @@ security boundary:
   own account can always change the user part of `PATH` on Windows and
   the shell's startup files on every system, so only an absolute path
   avoids this lookup.
-- Codex has no "ask" decision, so the guard blocks a change to its own
-  files instead of asking. Codex may run a tool when its hook fails, times
+- Codex may run a tool when its hook fails, times
   out or answers in a wrong format. Input sent later to a running terminal
   (`write_stdin`) does not pass the hook again. Codex skips a new or
   changed hook until the user trusts it in `/hooks`, so every update needs
@@ -399,9 +404,8 @@ security boundary:
   approval prompts of agy.
 - Gemini CLI: `BeforeTool` hooks use millisecond `timeout` values (the
   fragment sets `10000` for 10 seconds), regex `matcher` (`".*"`), and
-  support `"allow"` and `"deny"` decisions (no `"ask"` decision), so the
-  guard denies a change to its own files or `~/.gemini/settings.json`
-  instead of asking. If a `BeforeTool` hook times out, Gemini CLI fails
+  support `"allow"` and `"deny"` decisions (no `"ask"` decision). If a
+  `BeforeTool` hook times out, Gemini CLI fails
   open and lets the tool call run.
 - OpenCode permission rules match the whole command text, so they are
   coarser than the hook. OpenCode patterns know only `*` and `?`, so the
@@ -415,9 +419,8 @@ security boundary:
   the last matching rule wins. The
   fragment's policies close that gap: OpenCode evaluates policies from
   broader files last, a denying policy also overrides an "Allow always"
-  approval, and an allowing policy only lifts an earlier deny. Policies
-  cannot ask, so the rules that ask before an edit of OpenCode's own
-  settings stay permission rules. Versions before V2 read a `permission`
+  approval, and an allowing policy only lifts an earlier deny.
+  Versions before V2 read a `permission`
   key instead of `permissions`, so on those versions the permission rules
   do nothing, and releases that read policies only from
   `experimental.policies` ignore the policies. For the `grep` action the
