@@ -7,12 +7,8 @@ the user runs.
   the rules of this project.
 - When the user explicitly asks you to install the rules, read `INSTALL.md`
   and follow it. This file by itself is not such a request.
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `docs/agent-rules.md` here are
-  the originals of the files that the user's other repositories copy as
-  they are, and `scripts/agent-artifacts.gitignore` lists the AI tool paths
-  that every repository ignores. `README.md`, under "Shared project
-  rules", says how to update the copies.
-  `python3 scripts/check-agent-files.py` checks this repository.
+- Run `python3 scripts/check-agent-files.py` to verify the entry files,
+  their imports and this repository's ignore rules.
 - `rules/parts/` holds `rules/global.md` cut into one file per section, for
   tools that cap the size of a rule file. When you change
   `rules/global.md`, cut it again in the same commit: start a new file at

@@ -33,10 +33,10 @@ keep working after the clone is deleted.
 | `rules/global.md` | the rules: How to read this file, Part 1 (hard rules), Part 2 (defaults) |
 | `rules/parts/` | the same rules cut into one file per section, for tools that cap the size of a rule file |
 | `INSTALL.md` | how an agent installs or updates the rules |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | the fixed entry text that every repository carries; it imports `docs/agent-guide.md` and `docs/agent-rules.md` |
+| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | identical entry instructions for different tools |
 | `docs/agent-guide.md` | what an agent must know about this repository |
-| `docs/agent-rules.md` | the original of the shared project rules that the user's other repositories copy |
-| `scripts/agent-artifacts.gitignore` | the paths of AI tool files that those repositories list in `.gitignore` |
+| `docs/agent-rules.md` | general agent rules for this repository |
+| `scripts/agent-artifacts.gitignore` | ignore patterns for AI tool files |
 | `scripts/check-agent-files.py` | checks the agent instruction files of this repository |
 | `guards/` | the optional guard: one Python 3 script and a configuration fragment per tool, plus helper scripts for OpenCode system policy and agy permissions |
 | `tests/` | test cases and their runner |
@@ -83,29 +83,11 @@ also go into the managed settings of Claude Code, and
 system configuration. `guards/agy-permissions.sh` turns off the approval
 prompts of Antigravity CLI and leaves the checks to the guard.
 
-## Shared project rules
+## Repository instructions
 
-The user's other repositories share these files with this repository:
-
-- `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` hold one fixed text, the same
-  in every repository, because each tool loads a different file name.
-  The text tells an agent to read `docs/agent-rules.md`,
-  `docs/agent-guide.md` and, when it exists, `README.md` before a task.
-  It imports the first two with `@` lines, which Claude Code, Gemini CLI
-  and Copilot CLI expand when a session starts. Other tools read the
-  files because the text tells them to. `README.md` is not imported,
-  because a long one would fill the context of every session.
-- `docs/agent-rules.md` holds the rules that apply in every repository.
-  Each repository carries a byte-identical copy, so the rules reach every
-  agent that works there, including an agent that has not installed
-  `rules/global.md`.
-- The `.gitignore` of each repository lists every pattern in
-  `scripts/agent-artifacts.gitignore`: the settings, state, caches and
-  tool-specific instruction files that AI tools create in a repository.
-
-What concerns one repository alone goes into its own
-`docs/agent-guide.md`. This repository holds the originals of the shared
-files. No tool checks the copies in the other repositories.
+The three entry files import `docs/agent-rules.md` and
+`docs/agent-guide.md`. The guide records instructions specific to this
+repository.
 
 `scripts/check-agent-files.py` checks this repository only. It needs
 Python 3.6 or later:
@@ -137,11 +119,6 @@ a failed check sends no notification.
   that keeps the same behavior, or the closest behavior that the tool still
   supports, and record the change and the reason in the commit message.
   When a new feature offers a better official way, adopt it.
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/agent-rules.md` and
-  `scripts/agent-artifacts.gitignore` are the originals of what the
-  user's other repositories share. After a change, copy the first four
-  byte for byte over each repository's copies, add new patterns to each
-  repository's `.gitignore`, and run `scripts/check-agent-files.py` here.
 - Commit and push only on the user's instruction.
 
 ## Tests
