@@ -51,4 +51,16 @@
     label=ai-global-config.retention=<n>d --filter until=<n*24>h`. Run the
     same command with `network prune` and `image prune`. With podman, also
     run it with `volume prune`.
+- **Rule CONTAINER-6.** Files that a container writes to the host must have
+  the ownership and permissions of files created by the host user. Mount
+  inputs read-only and give the container a dedicated writable output
+  directory. On Linux, map the container's writer to the host user's UID
+  and GID. Use `--userns=keep-id` with rootless Podman. With Docker, use
+  `--user` with the host UID and GID only when the engine does not remap
+  them. Use the host's `umask` for new files and directories. Preserve
+  any stricter permissions and executable bits the output needs. Verify
+  ownership and mode on the host. If the engine cannot create suitable
+  files on the mount, write the results on the host from the container's
+  output. Never change ownership or permissions recursively on a host
+  mount to make a container run.
 

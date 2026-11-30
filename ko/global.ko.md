@@ -363,6 +363,15 @@ Gemini CLI, OpenCode, Cursor, Hermes Agent를 비롯한 모든 에이전트가 �
     label=ai-global-config.retention=<n>d --filter until=<n*24>h`를 실행합니다. 같은
     명령을 `network prune`과 `image prune`으로도 실행합니다. podman에서는 `volume
     prune`으로도 실행합니다.
+- **Rule CONTAINER-6.** 컨테이너가 호스트에 쓰는 파일은 호스트 사용자가 만든 파일과 소유권과
+  권한이 같아야 합니다. 입력은 읽기 전용으로 mount하고, 결과를 쓸 전용 디렉터리를 둡니다.
+  Linux에서는 컨테이너에서 파일을 쓰는 사용자를 호스트 사용자의 UID와 GID에 대응시킵니다.
+  rootless Podman은 `--userns=keep-id`를 씁니다. Docker에서는 엔진이 UID와 GID를 다시
+  매핑하지 않을 때만 호스트 UID와 GID를 `--user`에 넘깁니다. 새 파일과 디렉터리에는 호스트의
+  `umask`를 적용합니다. 결과물에 필요한 더 엄격한 권한과 실행 비트는 유지합니다. 소유권과
+  권한은 호스트에서 확인합니다. 엔진이 mount에 알맞은 소유권과 권한으로 파일을 쓸 수 없으면
+  컨테이너의 출력을 받아 호스트에서 결과 파일을 씁니다. 컨테이너를 실행하려고 호스트 mount의
+  소유권이나 권한을 재귀적으로 바꾸지 않습니다.
 
 ### VERIFICATION: 검증
 
