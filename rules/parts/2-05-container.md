@@ -15,13 +15,11 @@
   and Windows its virtual machine, is not running, start it yourself when
   that needs no password or authorization prompt (Rule ACTION-2), tell the
   user, and stop it again when you finish (Rule RESOURCE-1).
-- **Rule CONTAINER-3.** Write code, scripts and other files on the host, and
-  mount them into the container. The container only runs them. Put these
-  files on a memory-backed filesystem first. Use a physical disk only when
-  no memory-backed filesystem exists, when it lacks room, or when the files
-  must survive a reboot (Rule RESOURCE-2). On macOS and Windows, the
-  engine's virtual machine mounts only directories that it shares with the
-  host. Use such a directory there.
+- **Rule CONTAINER-3.** Write source files and scripts on the host and
+  mount them into the container. Keep project files and results the user
+  needs in their designated host directories. Use Rule RESOURCE-2 for
+  isolated temporary tests. On macOS and Windows, use directories the
+  engine's virtual machine shares with the host.
 - **Rule CONTAINER-4.** Name every container, volume, network and image you
   create `agc-<agent>-<purpose>-<random>`. `<agent>` is your tool's name
   (claude, codex, agy, opencode), `<purpose>` is one short lowercase word, and
