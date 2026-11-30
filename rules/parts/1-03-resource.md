@@ -9,9 +9,9 @@
   (without reclaimable cache, such as MemAvailable on Linux) and the
   filesystem you write to. When either reaches 90% use, stop writing and
   free space you created. Prefer a memory-backed filesystem such as tmpfs
-  only for disposable data in isolated temporary tests. Use the operating
-  system's temporary directory if memory-backed storage is unavailable
-  or lacks space.
+  for disposable task data, including data from isolated temporary tests.
+  Use the operating system's temporary directory if memory-backed storage
+  is unavailable or lacks space.
 - **Rule RESOURCE-3.** Before a CPU-heavy job, tell the user that it starts and
   roughly how long it takes. Then start it without waiting for an answer.
 - **Rule RESOURCE-4.** When the user says stop, stop calling tools and answer in

@@ -18,8 +18,8 @@
 - **Rule CONTAINER-3.** Write source files and scripts on the host and
   mount them into the container. Keep project files and results the user
   needs in their designated host directories. Use Rule RESOURCE-2 for
-  isolated temporary tests. On macOS and Windows, use directories the
-  engine's virtual machine shares with the host.
+  disposable data. On macOS and Windows, use directories the engine's
+  virtual machine shares with the host.
 - **Rule CONTAINER-4.** Name every container, volume, network and image you
   create `agc-<agent>-<purpose>-<random>`. `<agent>` is your tool's name
   (claude, codex, agy, opencode), `<purpose>` is one short lowercase word, and
