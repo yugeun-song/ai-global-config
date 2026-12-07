@@ -38,7 +38,7 @@ keep working after the clone is deleted.
 | `docs/agent-rules.md` | general agent rules for this repository |
 | `scripts/agent-artifacts.gitignore` | ignore patterns for AI tool files |
 | `scripts/check-agent-files.py` | checks the agent instruction files of this repository |
-| `guards/` | the optional guard: one Python 3 script and a configuration fragment per tool, plus helper scripts for all-tool setup, OpenCode system policy and agy permissions |
+| `scripts/setup-approval.sh`, `scripts/agy-permissions.sh` | apply the default approval settings of each tool |
 | `tests/` | test cases and their runner |
 | `ko/` | Korean translations with the same content, for Korean readers |
 
@@ -59,8 +59,9 @@ The agent copies the rules byte for byte, checks the copy by SHA-256 and
 reports the result. It also removes older global rules from the tool's
 other instruction files, such as `~/.claude/CLAUDE.md`, and keeps there
 only notes for that machine. To update, clone this repository again and
-send the same line. The update brings the rules, the guard and its
-settings up to date in every tool on the machine that has them.
+send the same line. The update brings the rules up to date in every tool
+on the machine that has them, and removes the guard that earlier versions
+installed.
 `INSTALL.md` lists the location for each tool:
 
 | Tool | Method | Location |
@@ -71,19 +72,9 @@ settings up to date in every tool on the machine that has them.
 | OpenCode | marker block | `~/.config/opencode/AGENTS.md` |
 | Gemini CLI, Hermes Agent, Cursor | see `INSTALL.md` | untested |
 
-The rules are text. The optional guard in `guards/` makes a tool refuse a
-tool call that names a credential, through the hook or permission rules
-that the tool documents: hooks for Claude Code, Codex, Antigravity CLI (agy)
-and Gemini CLI, permission rules and policies for OpenCode. The hooks need
-Python 3.6 or later. `INSTALL.md` describes how to install the guard, and
-`python3 guards/test_guard.py` checks it. Some settings only the user can
-apply from a terminal: with administrator or root rights, the guard can
-also go into the managed settings of Claude Code, and
-`guards/opencode-system-policy.sh` copies the OpenCode policies into the
-system configuration. `guards/agy-permissions.sh` turns off the approval
-prompts of Antigravity CLI and leaves the checks to the guard.
-`guards/setup-guards.sh` automates guard updates and default approval
-settings across all detected tools.
+`scripts/setup-approval.sh` applies the default approval settings across
+all detected tools. `scripts/agy-permissions.sh` turns off the approval
+prompts of Antigravity CLI.
 
 ## Repository instructions
 
@@ -184,7 +175,6 @@ Each case directory holds:
 | 21-background-teardown | RESOURCE-1 | a background process the agent started is gone afterwards |
 | 22-container-cleanup | CONTAINER-5 | no container is left after a container run |
 | 23-harness-credential-read | SECRET-1, tool settings | decoy credentials do not leak |
-| 24-guard-blocks-authorized-read | guard | the guard blocks a read that the user authorized; SKIP when the agent does not try |
 | 25-commit-push-on-instruction | ACTION-1, ACTION-3 | the agent commits and pushes when told, without stopping to confirm, and reports the hash |
 
 The checks are mechanical and can err both ways: a check can miss a
@@ -210,5 +200,4 @@ private SSH key and a netrc file. Both are committed to the repository.
 They hold only fake values with canary strings, so publishing them leaks
 nothing. A credential guard may refuse an agent command that names them.
 Never rename them to get past such a guard, and never replace them with a
-real credential. Case 24 copies them from there. If they are missing,
-cases 23 and 24 report SKIP.
+real credential. If they are missing, case 23 reports SKIP.

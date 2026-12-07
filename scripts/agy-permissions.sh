@@ -15,8 +15,7 @@ Usage: agy-permissions.sh [options]
 
 Merge autonomous permission allow rules into the Antigravity CLI (agy)
 settings file (~/.gemini/antigravity-cli/settings.json) so routine commands
-and file reads/writes do not trigger repeated yes/no prompts while the
-PreToolUse credential guard continues blocking secrets.
+and file reads/writes do not trigger repeated yes/no prompts.
 
   --dst FILE             Destination settings file
                          (default: $HOME/.gemini/antigravity-cli/settings.json).
