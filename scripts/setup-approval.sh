@@ -114,12 +114,13 @@ if [[ "${#TOOLS[@]}" -eq 0 ]]; then
   exit 1
 fi
 
-"$PY" - "$TARGET_HOME" "$CODEX_DIR" "$DRY_RUN" "${TOOLS[@]}" <<'PY'
+"$PY" - "$TARGET_HOME" "$CODEX_DIR" "$DRY_RUN" "$here" "${TOOLS[@]}" <<'PY'
 import json
 import os
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -132,7 +133,8 @@ except ImportError:
 target_home = os.path.abspath(sys.argv[1])
 codex_dir = os.path.abspath(sys.argv[2])
 dry_run = sys.argv[3] == "1"
-tools = list(dict.fromkeys(sys.argv[4:]))
+script_dir = os.path.abspath(sys.argv[4])
+tools = list(dict.fromkeys(sys.argv[5:]))
 
 JSONC_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|,(?=\s*[}\]])', re.S)
 STAMP = time.strftime("%Y%m%d%H%M%S")
@@ -283,7 +285,12 @@ def setup_claude():
 
 
 def setup_agy():
-    print("[agy]")
+    print("[agy]", flush=True)
+    agy_script = os.path.join(script_dir, "agy-permissions.sh")
+    cmd = ["bash", agy_script, "--dst", os.path.join(target_home, ".gemini", "antigravity-cli", "settings.json")]
+    if dry_run:
+        cmd.append("--dry-run")
+    subprocess.run(cmd, check=True)
 
 
 dispatch = {
@@ -294,13 +301,3 @@ dispatch = {
 for tool in tools:
     dispatch[tool]()
 PY
-
-for tool in "${TOOLS[@]}"; do
-  if [[ "$tool" == "agy" ]]; then
-    agy_args=(--dst "$TARGET_HOME/.gemini/antigravity-cli/settings.json")
-    if [[ "$DRY_RUN" -eq 1 ]]; then
-      agy_args+=(--dry-run)
-    fi
-    bash "$here/agy-permissions.sh" "${agy_args[@]}"
-  fi
-done

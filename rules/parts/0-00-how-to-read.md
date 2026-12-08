@@ -2,8 +2,8 @@
 
 These rules bind every AI agent on every machine this user owns, in every
 directory and every session. "You" means the agent reading this file. Claude
-Code, Codex, Gemini CLI, OpenCode, Cursor, Hermes Agent and any other agent
-load the same text.
+Code, Codex, Antigravity CLI (agy), Gemini CLI, OpenCode, Cursor, Hermes
+Agent and any other agent load the same text.
 
 ## How to read this file
 

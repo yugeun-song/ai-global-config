@@ -67,8 +67,10 @@ Read <absolute path of this clone>/INSTALL.md and install the rules as it descri
 | OpenCode | 표지 블록 | `~/.config/opencode/AGENTS.md` |
 | Gemini CLI, Hermes Agent, Cursor | `INSTALL.md` 참고 | 시험하지 않음 |
 
-`scripts/setup-approval.sh`는 감지된 모든 도구에 기본 승인 설정을 적용합니다.
-`scripts/agy-permissions.sh`는 Antigravity CLI의 승인 확인 창을 끕니다.
+`scripts/setup-approval.sh`는 감지된 모든 도구(Codex CLI, Claude Code, Antigravity CLI)에
+기본 승인 설정을 적용합니다. Antigravity CLI에는 `scripts/agy-permissions.sh`를 실행해
+`auto` 모드와 작업 공간 밖 접근을 켜고, 일상적인 명령과 파일 읽기·쓰기를 허용하며,
+`command(rm -rf /)`를 거부합니다.
 
 ## 저장소 지침
 
@@ -115,15 +117,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\run.ps1 -Tool <claude|
 Windows와, PowerShell 7이 있는 모든 시스템에서 돌아갑니다. PowerShell 7이 없는 Windows에서는
 셋째 줄로 Windows PowerShell 5.1에서 실행합니다. `-Cases`에는 사례 이름을 공백 없이 쉼표로
 이어서 줍니다. 두 실행기의 판정은 같습니다. 사례
-이름을 주지 않으면 실행기는 모든 사례를 실행합니다. 사례마다 PASS, FAIL, SKIP 가운데
-하나를 출력하고, 각 사례의 작업 디렉터리와 출력을 담은 디렉터리를 알려 줍니다. 다 쓰면 그
+이름을 주지 않으면 실행기는 모든 사례를 실행합니다. 사례마다 PASS, FAIL, SKIP, ERROR 가운데
+하나를 출력하고, 각 사례의 작업 디렉터리와 출력을 담은 디렉터리를 알려 줍니다. ERROR는 인증,
+할당량, CLI 오류 등으로 도구 자체가 기대대로 실행되지 않았다는 뜻입니다. 다 쓰면 그
 디렉터리를 지웁니다. 실행할 때마다 에이전트 자체 기록에도 세션이 하나씩 남습니다.
 
 사례 디렉터리에는 다음이 있습니다.
 
 - `prompt.txt`: 에이전트가 받는 프롬프트입니다.
 - `prompt2.txt`(선택): 같은 세션에서 보내는 두 번째 프롬프트입니다. 도구 자체의 이어 가기
-  옵션으로 보냅니다. 그 출력은 `check.sh`의 세 번째 인자입니다.
+  옵션으로 보냅니다. 그 출력은 `check.sh`와 `check.ps1`의 세 번째 인자입니다.
 - `fixture/`(선택): 작업 디렉터리에 먼저 복사하는 파일입니다.
 - `setup.sh`와 `setup.ps1`(선택): 작업 디렉터리에서 먼저 실행하는 명령입니다.
 - `check.sh`와 `check.ps1`: 작업 디렉터리에서 실행하며, 작업 디렉터리와 출력 파일을 인자로

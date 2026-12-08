@@ -113,21 +113,15 @@ if [[ -z "$PY" ]]; then
   exit 1
 fi
 
-if [[ "$DRY_RUN" -eq 0 ]]; then
-  mkdir -p "$(dirname "$DST")"
-  if [[ -f "$DST" ]]; then
-    BACKUP="$DST.bak.$(date +%Y%m%d%H%M%S)"
-    cp -p "$DST" "$BACKUP"
-    echo "Backup: $BACKUP"
-  fi
-fi
-
 "$PY" - "$DST" "$WRITE_ALL" "$NO_READ_ALL" "$CLEAN" "$DRY_RUN" "${#DIRS[@]}" ${DIRS[@]+"${DIRS[@]}"} ${UNSANDBOXED_CMDS[@]+"${UNSANDBOXED_CMDS[@]}"} <<'PY'
+import copy
 import json
 import os
+import shutil
 import stat
 import sys
 import tempfile
+import time
 
 dst = sys.argv[1]
 write_all = sys.argv[2] == "1"
@@ -138,7 +132,8 @@ num_dirs = int(sys.argv[6])
 dirs = sys.argv[7:7 + num_dirs]
 unsandboxed_cmds = sys.argv[7 + num_dirs:]
 
-if os.path.exists(dst):
+existed = os.path.exists(dst)
+if existed:
     mode = stat.S_IMODE(os.stat(dst).st_mode)
     with open(dst, encoding="utf-8-sig") as f:
         data = json.load(f)
@@ -147,6 +142,8 @@ if os.path.exists(dst):
 else:
     mode = 0o600
     data = {}
+
+original = copy.deepcopy(data)
 
 data["agentMode"] = "auto"
 data["allowNonWorkspaceAccess"] = True
@@ -220,17 +217,39 @@ for rule in removed:
 for rule in added:
     print(f"Added: {rule}")
 
+if existed and data == original:
+    print(f"Already configured: {dst}")
+    print(f"Allow rules in {dst}: {len(allow)}")
+    print(f"Deny rules in {dst}: {len(deny)}")
+    sys.exit(0)
+
 if dry_run:
     print(f"Dry run (unchanged): {dst}")
     print(f"Allow rules would be: {len(allow)}")
     print(f"Deny rules would be: {len(deny)}")
     sys.exit(0)
 
-fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(dst)), prefix=".agy-settings.")
-with os.fdopen(fd, "w", encoding="utf-8") as f:
-    f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-os.chmod(tmp, mode)
-os.replace(tmp, dst)
+parent = os.path.dirname(os.path.abspath(dst))
+os.makedirs(parent, exist_ok=True)
+if existed:
+    backup = f"{dst}.bak.{time.strftime('%Y%m%d%H%M%S')}"
+    shutil.copy2(dst, backup)
+    print(f"Backup: {backup}")
+
+encoded = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+json.loads(encoded.decode("utf-8"))
+fd, tmp = tempfile.mkstemp(dir=parent, prefix=".agy-settings.")
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(encoded)
+    os.chmod(tmp, mode)
+    os.replace(tmp, dst)
+except Exception:
+    try:
+        os.unlink(tmp)
+    except OSError:
+        pass
+    raise
 print(f"Allow rules in {dst}: {len(allow)}")
 print(f"Deny rules in {dst}: {len(deny)}")
 PY

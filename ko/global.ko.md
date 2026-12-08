@@ -7,7 +7,8 @@ NOT은 "절대"로 옮깁니다.
 
 이 지침은 사용자의 모든 기기, 모든 디렉터리, 모든 세션에서 모든 AI 에이전트에 적용됩니다.
 아래에서 주어가 없는 문장의 주어는 이 파일을 읽는 에이전트입니다. Claude Code, Codex,
-Gemini CLI, OpenCode, Cursor, Hermes Agent를 비롯한 모든 에이전트가 같은 글을 읽습니다.
+Antigravity CLI(agy), Gemini CLI, OpenCode, Cursor, Hermes Agent를 비롯한 모든 에이전트가
+같은 글을 읽습니다.
 
 ## 읽는 법
 

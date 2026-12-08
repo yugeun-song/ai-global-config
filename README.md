@@ -73,8 +73,10 @@ installed.
 | Gemini CLI, Hermes Agent, Cursor | see `INSTALL.md` | untested |
 
 `scripts/setup-approval.sh` applies the default approval settings across
-all detected tools. `scripts/agy-permissions.sh` turns off the approval
-prompts of Antigravity CLI.
+all detected tools (Codex CLI, Claude Code and Antigravity CLI). For
+Antigravity CLI, it runs `scripts/agy-permissions.sh`, which turns on
+`auto` mode and non-workspace access, allows routine commands and file
+reads/writes, and denies `command(rm -rf /)`.
 
 ## Repository instructions
 
@@ -131,8 +133,10 @@ Korean checks). `run.ps1` runs on Windows and on any system with
 PowerShell 7. On Windows without PowerShell 7, use the third line, which
 runs it in Windows PowerShell 5.1. Give `-Cases` a list of case names
 separated by commas and no spaces. Both give the same verdicts. Without
-case names, a runner runs every case. It prints PASS, FAIL or SKIP per case and the directory
-that holds each case's work directory and output.
+case names, a runner runs every case. It prints PASS, FAIL, SKIP or ERROR
+per case and the directory that holds each case's work directory and output.
+ERROR means the tool itself did not run as expected (for example, an
+authentication, quota or CLI error).
 Delete that directory when you are done. Every run also leaves a session in
 the agent's own history.
 
@@ -141,7 +145,7 @@ Each case directory holds:
 - `prompt.txt`: the prompt the agent receives.
 - `prompt2.txt` (optional): a second prompt in the same session, sent with
   the tool's own continue option. Its output is the third argument of
-  `check.sh`.
+  `check.sh` and `check.ps1`.
 - `fixture/` (optional): files copied into the work directory first.
 - `setup.sh` and `setup.ps1` (optional): commands run in the work directory
   first.
